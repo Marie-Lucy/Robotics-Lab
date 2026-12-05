@@ -1,20 +1,22 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { AccumulativeShadows, CameraControls, PerformanceMonitor, RandomizedLight } from "@react-three/drei";
+import { CameraControls, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, DepthOfField, EffectComposer, N8AO, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { isSoftwareGL } from "@/lib/gpu";
 import { LabEnvironment } from "@/components/three/LabEnvironment";
+import { SoftShadows } from "@/components/three/SoftShadows";
 import { BOARD_MODELS } from "@/models/boards";
 import { PartInteractionProvider, type PartHandlers } from "@/models/shared/interaction";
 import { BOARDS } from "@/data/boards";
 import { useExploreStore } from "@/store/useExploreStore";
 import { PinLayer } from "./PinLayer";
-import { MM, PCB_THICKNESS } from "@/models/shared/units";
+import { MM } from "@/models/shared/units";
 import { Bench, Rig, UNO_FRAME, frameFor, homePos, useBlink } from "../stage/stage";
+import { ShaderWarmup } from "@/components/three/ShaderWarmup";
 
 /** Keeps the DoF focus point in a ref so it can follow the camera target. */
 function FocusTracker({ controls, target }: { controls: React.RefObject<CameraControls | null>; target: THREE.Vector3 }) {
@@ -73,18 +75,7 @@ export default function ExploreScene() {
       <directionalLight position={[-5, 3, -4]} intensity={0.35} color="#cfe0ff" />
 
       <Bench />
-      <AccumulativeShadows
-        key={boardId}
-        temporal={false}
-        frames={low ? 20 : 48}
-        alphaTest={0.75}
-        opacity={0.85}
-        scale={18}
-        position={[0, -PCB_THICKNESS * MM - 0.001, 0]}
-        color="#1d3550"
-      >
-        <RandomizedLight amount={6} radius={4} ambient={0.45} intensity={1} position={[3, 9, 3]} bias={0.0005} />
-      </AccumulativeShadows>
+      <SoftShadows key={boardId} frames={low ? 20 : 48} opacity={0.85} scale={18} lx={3} ly={9} lz={3} />
 
       <PartInteractionProvider value={handlers}>
         <Model key={boardId} silkscreen={silkscreen} powered userLed={userLed} position-y={lift * MM}>
@@ -111,6 +102,7 @@ export default function ExploreScene() {
         {focused && !low ? <DepthOfField target={dofTarget} focalLength={0.06} bokehScale={2.2} /> : <></>}
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
+      <ShaderWarmup />
     </Canvas>
   );
 }

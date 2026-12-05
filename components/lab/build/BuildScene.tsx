@@ -1,13 +1,14 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { AccumulativeShadows, CameraControls, PerformanceMonitor, RandomizedLight } from "@react-three/drei";
+import { CameraControls, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { isSoftwareGL } from "@/lib/gpu";
 import { LabEnvironment } from "@/components/three/LabEnvironment";
+import { SoftShadows } from "@/components/three/SoftShadows";
 import { BOARD_MODELS } from "@/models/boards";
 import { AssemblyProvider, type Assembly, type AssemblyLive } from "@/models/shared/assembly";
 import { PinHeader } from "@/models/shared/PinHeader";
@@ -23,6 +24,7 @@ import { bridge, type Footprint } from "./bridge";
 import { SolderLayer } from "./SolderLayer";
 import { Confetti, Smoke, SolderingIron } from "./Effects3D";
 import { buildPhase, solderPins } from "./phase";
+import { ShaderWarmup } from "@/components/three/ShaderWarmup";
 
 const PICO_THICKNESS = 1.0;
 /** Steeper, closer view while soldering, so the pads are easy to hit. */
@@ -370,18 +372,7 @@ export default function BuildScene() {
       <directionalLight position={[-5, 3, -4]} intensity={0.35} color="#cfe0ff" />
 
       <Bench />
-      <AccumulativeShadows
-        key={shadowKey}
-        temporal={false}
-        frames={low ? 16 : 32}
-        alphaTest={0.75}
-        opacity={0.85}
-        scale={18}
-        position={[0, -PCB_THICKNESS * MM - 0.001, 0]}
-        color="#1d3550"
-      >
-        <RandomizedLight amount={6} radius={4} ambient={0.45} intensity={1} position={[3, 9, 3]} bias={0.0005} />
-      </AccumulativeShadows>
+      <SoftShadows key={shadowKey} frames={low ? 16 : 32} opacity={0.85} scale={18} lx={3} ly={9} lz={3} />
 
       <AssemblyProvider value={assembly}>
         <BoardRig flipped={flipped} liftUp={liftUp} liftFlipped={liftFlipped} rigRef={rigRef} onSettle={onSettle}>
@@ -425,6 +416,7 @@ export default function BuildScene() {
         <Bloom mipmapBlur luminanceThreshold={1.1} luminanceSmoothing={0.2} intensity={0.9} radius={0.6} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
+      <ShaderWarmup />
     </Canvas>
   );
 }

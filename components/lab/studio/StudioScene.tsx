@@ -28,6 +28,7 @@ import { SolderingIron, Smoke } from "../build/Effects3D";
 import { solderLive } from "../build/SolderLayer";
 import { useBlink } from "../stage/stage";
 import { clamp01, easeInOut, studioClock, type ShotId } from "./shots";
+import { ShaderWarmup } from "@/components/three/ShaderWarmup";
 
 const BG = "#5d7a92";
 const FLOOR_Y = -PCB_THICKNESS * MM - 0.002;
@@ -537,6 +538,7 @@ export default function StudioScene({
         <Vignette offset={0.28} darkness={0.5} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
+      <ShaderWarmup />
     </Canvas>
   );
 }

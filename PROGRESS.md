@@ -269,9 +269,25 @@ New session? Read this file first, then VERIFY.md, then continue with **Next**.
   - Editor highlighting knows `Timer`, `dict`, `PERIODIC`, `ONE_SHOT`. Tests: dictionaries, timers and
     interrupts in `sim/__tests__/micropython.test.ts` (28 there), 137 in total.
 
+- **Deploy + performance pass 1** ✅
+  - Deployed on Vercel from `main` (robotics-lab-lilac.vercel.app). Lighthouse on `/lab?mode=projects` with a
+    real GPU, before this pass: Desktop 69 (FCP 0.4 s, LCP 1.2 s, TBT 650 ms, CLS 0); Mobile 43 (LCP 6.7 s,
+    TBT 4,890 ms). Accessibility, best practices and SEO 100.
+  - Fix 1: `/lab?mode=X` mounted Explore for ~200 ms first (the store defaults to explore and the URL effect
+    ran after paint), which also started loading Explore's 3D chunk. `LabShell` now shows the URL's mode from
+    the first render.
+  - Fix 2: drei's AccumulativeShadows re-bakes on every render of itself, and with `temporal={false}` the
+    whole bake (32–48 passes x 6 shadow lights) ran in one long task, again on every parent re-render.
+    New `components/three/SoftShadows.tsx`: memoised (re-bakes only on its `key`) and temporal (one pass per
+    frame, the shadow fades in). Used by Explore, Build and Wire.
+  - Fix 3: `components/three/ShaderWarmup.tsx`, last child of every Canvas: pauses the loop, compiles all scene
+    shaders with `renderer.compileAsync` (KHR_parallel_shader_compile where available, which real GPUs in
+    Chrome have and SwiftShader does not), then resumes. Post-processing shaders still compile on frame one.
+  - Measured here (SwiftShader, so only relative): no Explore flash; the first long task split in two.
+    Re-measure with Lighthouse on Vercel after merging.
+
 ## Next
-- All eight phases are done. Deploy: import the repo in Vercel (README) and check lighting, bloom and
-  Lighthouse on the preview with a real GPU.
+- Re-run Lighthouse (Desktop and Mobile) on `/lab?mode=projects` and `/` after this pass reaches `main`.
 - VERIFY.md: 37 items are still open, mostly estimated positions of small parts that no drawing gives (they need
   the boards' CAD files or measurements).
 
@@ -314,6 +330,8 @@ New session? Read this file first, then VERIFY.md, then continue with **Next**.
 - Primary buttons use **navy text on copper**: white on #C47A45 is only ~3.4:1 contrast. Navy is ~5:1.
 - Kept Next 16 defaults `cacheComponents` + `partialPrefetching`. With Cache Components, hidden routes stay
   mounted in `<Activity>`, but effects (including the R3F canvas) are cleaned up, so WebGL contexts are released.
+- Lab scenes bake shadows through `SoftShadows` (memoised, temporal) and every Canvas ends with `ShaderWarmup`.
+  Keep both when adding a scene.
 - The hero canvas mounts on `requestIdleCallback`, so the headline paints first (helps Lighthouse LCP). It renders
   with `frameloop="never"` when scrolled off screen.
 - Scene units: 1 unit = 10 mm. Every board is modelled in mm from its drawing (`models/shared/units.ts`,
