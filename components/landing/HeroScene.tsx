@@ -7,6 +7,7 @@ import { isSoftwareGL } from "@/lib/gpu";
 import { LabEnvironment } from "@/components/three/LabEnvironment";
 import { ArduinoUno } from "@/models/boards/ArduinoUno";
 import { RaspberryPi4 } from "@/models/boards/RaspberryPi4";
+import { ShaderWarmup } from "@/components/three/ShaderWarmup";
 
 function Turntable({ spin, children }: { spin: boolean; children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
@@ -86,6 +87,7 @@ export default function HeroScene({
         <RaspberryPi4 position={[-2.5, 0.0, -2.75]} rotation-y={0.12} />
         <ArduinoUno position={[3.0, 0.0, 2.9]} rotation-y={-0.12} powered />
       </Turntable>
+      <ShaderWarmup frameloop={active ? (still ? "demand" : "always") : "never"} />
     </Canvas>
   );
 }

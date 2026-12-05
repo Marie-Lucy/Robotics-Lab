@@ -1,13 +1,14 @@
 "use client";
 
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { AccumulativeShadows, CameraControls, PerformanceMonitor, RandomizedLight } from "@react-three/drei";
+import { CameraControls, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { isSoftwareGL } from "@/lib/gpu";
 import { LabEnvironment } from "@/components/three/LabEnvironment";
+import { SoftShadows } from "@/components/three/SoftShadows";
 import { ArduinoUno, UNO_HEADER_TOP } from "@/models/boards/ArduinoUno";
 import { RaspberryPiPico } from "@/models/boards/RaspberryPiPico";
 import { PinHeader } from "@/models/shared/PinHeader";
@@ -16,7 +17,7 @@ import { blockedHoles } from "@/sim/bench";
 import { Breadboard } from "@/models/wire/Breadboard";
 import { JumperWire, wireCurve } from "@/models/wire/JumperWire";
 import { BB_TOP } from "@/models/wire/common";
-import { MM, PCB_THICKNESS, PITCH } from "@/models/shared/units";
+import { MM, PITCH } from "@/models/shared/units";
 import { BOARDS } from "@/data/boards";
 import { BB_SIZE, bbHole, nearestHole, stripMates } from "@/sim/breadboard";
 import { PART_DEFS, legHoles, type PlacedPart } from "@/sim/parts";
@@ -27,6 +28,7 @@ import { Bench, Rig, homePos } from "../stage/stage";
 import { FlowDots, type FlowPath } from "./FlowDots";
 import { PartModel } from "./PartModel";
 import { PICO_PCB, PICO_POS, UNO_POS, frameFor, holePos, nearestUnoPin, partFlowPaths, partPose } from "./layout";
+import { ShaderWarmup } from "@/components/three/ShaderWarmup";
 
 const hitMat = new THREE.MeshBasicMaterial({ visible: false });
 const CLICK_PX = 5;
@@ -290,18 +292,7 @@ export function WireScene({ sim, resetTick, reduced, guide = [] }: { sim: SimRes
       <directionalLight position={[4, 8, 3]} intensity={1.6} />
       <directionalLight position={[-5, 3, -4]} intensity={0.35} color="#cfe0ff" />
 
-      <AccumulativeShadows
-        key={shadowKey}
-        temporal={false}
-        frames={low ? 16 : 32}
-        alphaTest={0.75}
-        opacity={0.8}
-        scale={30}
-        position={[frame.target.x, -PCB_THICKNESS * MM - 0.001, 0]}
-        color="#1d3550"
-      >
-        <RandomizedLight amount={6} radius={4} ambient={0.45} intensity={1} position={[2, 9, 4]} bias={0.0005} />
-      </AccumulativeShadows>
+      <SoftShadows key={shadowKey} frames={low ? 16 : 32} opacity={0.8} scale={30} x={frame.target.x} lx={2} ly={9} lz={4} />
       <group position-x={frame.target.x} scale={1.45}>
         <Bench />
       </group>
@@ -346,6 +337,7 @@ export function WireScene({ sim, resetTick, reduced, guide = [] }: { sim: SimRes
         <Bloom mipmapBlur luminanceThreshold={1.6} luminanceSmoothing={0.2} intensity={0.9} radius={0.6} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
+      <ShaderWarmup />
     </Canvas>
   );
 }
