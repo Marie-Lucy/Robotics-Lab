@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/*
+ * Robotics Lab brand tokens.
+ * Clinical-lab family: calm slate-blue backdrop, frosted glass panels,
+ * navy ink, copper as the single accent. Green is never a UI accent so it
+ * never competes with green PCBs.
+ */
+@theme {
+  --color-navy: #0a1d37;
+  --color-navy-2: #133363;
+  --color-lab: #6c889f;
+  --color-lab-deep: #587690;
+  --color-slate: #64748b;
+  --color-line: #e2e8f0;
+  --color-copper: #c47a45;
+  --color-copper-deep: #8f5226; /* 4.9:1 on copper-light, 6.2:1 on white */
+  --color-copper-light: #f3e3d6;
+  --color-danger: #e11d48;
+
+  /* Pin layer colours (used by Explore mode) */
+  --color-pin-gpio: #f472b6;
+  --color-pin-analog: #a78bfa;
+  --color-pin-comm: #60a5fa;
+  --color-pin-power: #ef4444;
+  --color-pin-ground: #111827;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --shadow-glass: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 18px 40px -18px rgb(10 29 55 / 0.45);
+  --shadow-soft: 0 10px 30px -14px rgb(10 29 55 / 0.35);
+
+  --ease-trace: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --glass: rgb(255 255 255 / 0.82);
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-lab);
+}
+
+body {
+  background:
+    radial-gradient(120% 80% at 70% 10%, rgb(255 255 255 / 0.10), transparent 60%),
+    linear-gradient(180deg, var(--color-lab) 0%, var(--color-lab-deep) 100%);
+  min-height: 100svh;
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-copper-light);
+  color: var(--color-navy);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+@utility glass {
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Current flowing through a filled trace: a soft highlight drifting along. */
+@keyframes current-flow {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@utility current-flow {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-copper) 0%,
+    #e6a274 25%,
+    var(--color-copper) 50%,
+    #e6a274 75%,
+    var(--color-copper) 100%
+  );
+  background-size: 200% 100%;
+  animation: current-flow 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .current-flow {
+    animation: none;
+  }
+}
+
+/* horizontal scrollers (board carousel) keep scrolling but hide the bar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
