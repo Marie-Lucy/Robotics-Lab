@@ -19,6 +19,7 @@ import { buildProgress } from "@/sim/projectCheck";
 import { stopSketch } from "@/lib/sketchRunner";
 import { useProjectStore } from "@/store/useProjectStore";
 import { CodeTab, ProjectPicker, ProjectSteps, Readout, RunButton, type StepState } from "../projects/ProjectPanel";
+import { SceneBoundary } from "@/components/three/SceneBoundary";
 
 const WireScene = dynamic(() => import("./WireScene"), {
   ssr: false,
@@ -259,7 +260,9 @@ export function WireView({ projects = false }: { projects?: boolean }) {
         animate="show"
         className="relative h-[46svh] min-h-[300px] overflow-hidden rounded-[28px] bg-[#5d7a92] shadow-[var(--shadow-glass)] ring-1 ring-white/40 lg:sticky lg:top-24 lg:h-[calc(100svh-12rem)] lg:min-h-[520px] lg:self-start"
       >
-        <WireScene sim={sim} resetTick={resetTick} reduced={reduced} guide={guide} />
+        <SceneBoundary>
+          <WireScene sim={sim} resetTick={resetTick} reduced={reduced} guide={guide} />
+        </SceneBoundary>
         {project && <Readout project={project} />}
 
         {/* toolbar */}

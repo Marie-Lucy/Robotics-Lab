@@ -6,7 +6,7 @@ import { Bloom, EffectComposer, N8AO, ToneMapping } from "@react-three/postproce
 import { ToneMappingMode } from "postprocessing";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { isSoftwareGL } from "@/lib/gpu";
+import { lightDpr, startsLow } from "@/lib/gpu";
 import { LabEnvironment } from "@/components/three/LabEnvironment";
 import { SoftShadows } from "@/components/three/SoftShadows";
 import { BOARD_MODELS } from "@/models/boards";
@@ -249,7 +249,8 @@ function MeasureFootprints({
 export default function BuildScene() {
   const controls = useRef<CameraControls>(null);
   const rigRef = useRef<THREE.Group>(null);
-  const [low, setLow] = useState(isSoftwareGL);
+  const [low, setLow] = useState(startsLow);
+  const [lowDpr] = useState(lightDpr);
   const boardId = useExploreStore((s) => s.boardId);
   const board = BOARDS[boardId];
   const plan = BUILD_PLANS[boardId];
@@ -361,7 +362,7 @@ export default function BuildScene() {
   return (
     <Canvas
       shadows={false}
-      dpr={low ? 1 : [1, 1.75]}
+      dpr={low ? lowDpr : [1, 1.75]}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
       camera={{ position: homePos(UNO_FRAME, 35, 1.6).toArray(), fov: 35, near: 0.05, far: 80 }}
     >

@@ -17,6 +17,7 @@ import { BoardCarousel } from "../explore/BoardCarousel";
 import { PartIcon, PartsTray } from "./PartsTray";
 import { bridge, hintFor, hits } from "./bridge";
 import { buildPhase, goodCount, solderPins } from "./phase";
+import { SceneBoundary } from "@/components/three/SceneBoundary";
 
 const BuildScene = dynamic(() => import("./BuildScene"), {
   ssr: false,
@@ -192,7 +193,9 @@ export function BuildView() {
         onPointerUp={onStagePointerUp}
         className="relative h-[52svh] min-h-[340px] overflow-hidden rounded-[28px] bg-[#5d7a92] shadow-[var(--shadow-glass)] ring-1 ring-white/40 lg:sticky lg:top-24 lg:h-[calc(100svh-17rem)] lg:min-h-[480px] lg:self-start"
       >
-        <BuildScene />
+        <SceneBoundary>
+          <BuildScene />
+        </SceneBoundary>
 
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <div className="glass pointer-events-auto rounded-full px-4 py-2 text-sm font-semibold text-navy" aria-live="polite">
