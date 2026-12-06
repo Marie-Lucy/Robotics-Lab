@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -22,8 +23,11 @@ export const metadata: Metadata = {
     default: "Robotics Lab: a robotics lab in your browser tab",
     template: "%s · Robotics Lab",
   },
-  description:
-    "Learn microcontrollers, GPIO pins, soldering and beginner circuits on realistic 3D boards. Free, in your browser, no kit needed.",
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  // og:image and twitter:image come from app/opengraph-image.tsx
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en", description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {

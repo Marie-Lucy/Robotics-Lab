@@ -10,6 +10,7 @@ import { SpecCard } from "./SpecCard";
 import { LayerToggles } from "./LayerToggles";
 import { PinTooltip } from "./PinTooltip";
 import { BoardCarousel } from "./BoardCarousel";
+import { SceneBoundary } from "@/components/three/SceneBoundary";
 
 const ExploreScene = dynamic(() => import("./ExploreScene"), {
   ssr: false,
@@ -39,7 +40,9 @@ export function ExploreView() {
         animate="show"
         className="relative h-[58svh] min-h-[360px] overflow-hidden rounded-[28px] bg-[#5d7a92] shadow-[var(--shadow-glass)] ring-1 ring-white/40 lg:sticky lg:top-24 lg:h-[calc(100svh-17rem)] lg:min-h-[480px] lg:self-start"
       >
-        <ExploreScene />
+        <SceneBoundary>
+          <ExploreScene />
+        </SceneBoundary>
         <PinTooltip board={board} />
 
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3">

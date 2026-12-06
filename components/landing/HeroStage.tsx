@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { SceneBoundary } from "@/components/three/SceneBoundary";
 
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 
@@ -45,7 +46,10 @@ export function HeroStage() {
         style={{ opacity: ready ? 0 : 1 }}
       />
       <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: ready ? 1 : 0 }}>
-        {mount && <HeroScene active={active} reduceMotion={reduce} onReady={() => setReady(true)} />}
+        {/* decoration only: without WebGL the placeholder simply stays */}
+        <SceneBoundary fallback={null}>
+          {mount && <HeroScene active={active} reduceMotion={reduce} onReady={() => setReady(true)} />}
+        </SceneBoundary>
       </div>
     </div>
   );
