@@ -299,6 +299,12 @@ New session? Read this file first, then VERIFY.md, then continue with **Next**.
     820 px, or both <=4 cores and <=4 GB). Light mode is now 1.5x pixel ratio except on software WebGL (1x), so
     phones stay sharp. Studio and the hero are unchanged.
 
+- **Vercel Analytics + Speed Insights** ✅ (switch both on in the Vercel project dashboard)
+  - `components/site/VercelInsights.tsx` in the root layout loads Vercel's plain scripts
+    (`/_vercel/insights/script.js`, `/_vercel/speed-insights/script.js`), lazyOnload, only when `VERCEL` is set.
+    The npm packages were not used: `npm install @vercel/analytics` fails with ERESOLVE (its optional SvelteKit
+    peer wants Vite 8, Vitest 3 has Vite 7).
+
 ## Next
 - Re-run Lighthouse (Desktop and Mobile) on `/lab?mode=projects` and `/` after this pass reaches `main`.
 - VERIFY.md: 37 items are still open, mostly estimated positions of small parts that no drawing gives (they need
