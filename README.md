@@ -4,7 +4,7 @@
 microcontroller is, what its pins do and how real circuits are wired, without buying a kit or installing
 anything.
 
-**▶ Try it live: [robotics-lab-lilac.vercel.app](https://robotics-lab-lilac.vercel.app)**
+**Try it live: [robotics-lab-lilac.vercel.app](https://robotics-lab-lilac.vercel.app)**
 
 ![The landing page: a glass card with the headline "A robotics lab in your browser tab" next to a 3D Raspberry Pi 4 and Arduino Uno on a pedestal](docs/images/landing.webp)
 
