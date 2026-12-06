@@ -6,7 +6,7 @@ import { Bloom, EffectComposer, N8AO, ToneMapping } from "@react-three/postproce
 import { ToneMappingMode } from "postprocessing";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { isSoftwareGL } from "@/lib/gpu";
+import { lightDpr, startsLow } from "@/lib/gpu";
 import { LabEnvironment } from "@/components/three/LabEnvironment";
 import { SoftShadows } from "@/components/three/SoftShadows";
 import { ArduinoUno, UNO_HEADER_TOP } from "@/models/boards/ArduinoUno";
@@ -238,7 +238,8 @@ function HoverMarks() {
 
 export function WireScene({ sim, resetTick, reduced, guide = [] }: { sim: SimResult; resetTick: number; reduced: boolean; guide?: BuildItem[] }) {
   const controls = useRef<CameraControls>(null);
-  const [low, setLow] = useState(isSoftwareGL);
+  const [low, setLow] = useState(startsLow);
+  const [lowDpr] = useState(lightDpr);
   const parts = useWireStore((s) => s.parts);
   const wires = useWireStore((s) => s.wires);
   const selected = useWireStore((s) => s.selected);
@@ -281,7 +282,7 @@ export function WireScene({ sim, resetTick, reduced, guide = [] }: { sim: SimRes
   return (
     <Canvas
       shadows={false}
-      dpr={low ? 1 : [1, 1.75]}
+      dpr={low ? lowDpr : [1, 1.75]}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
       camera={{ position: homePos(frame, 35, 1.6).toArray(), fov: 35, near: 0.05, far: 80 }}
       style={{ cursor: tool.kind === "select" ? "default" : "crosshair" }}
