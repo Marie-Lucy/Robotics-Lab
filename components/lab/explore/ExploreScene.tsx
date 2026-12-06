@@ -6,7 +6,7 @@ import { Bloom, DepthOfField, EffectComposer, N8AO, ToneMapping } from "@react-t
 import { ToneMappingMode } from "postprocessing";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { isSoftwareGL } from "@/lib/gpu";
+import { lightDpr, startsLow } from "@/lib/gpu";
 import { LabEnvironment } from "@/components/three/LabEnvironment";
 import { SoftShadows } from "@/components/three/SoftShadows";
 import { BOARD_MODELS } from "@/models/boards";
@@ -26,7 +26,8 @@ function FocusTracker({ controls, target }: { controls: React.RefObject<CameraCo
 
 export default function ExploreScene() {
   const controls = useRef<CameraControls>(null);
-  const [low, setLow] = useState(isSoftwareGL);
+  const [low, setLow] = useState(startsLow);
+  const [lowDpr] = useState(lightDpr);
   const focused = useExploreStore((s) => s.focused);
   const setFocused = useExploreStore((s) => s.setFocused);
   const silkscreen = useExploreStore((s) => s.layers.silkscreen);
@@ -63,7 +64,7 @@ export default function ExploreScene() {
   return (
     <Canvas
       shadows={false}
-      dpr={low ? 1 : [1, 1.75]}
+      dpr={low ? lowDpr : [1, 1.75]}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
       camera={{ position: homePos(UNO_FRAME, 35, 1.6).toArray(), fov: 35, near: 0.05, far: 80 }}
       onPointerMissed={() => setSelected(null)}

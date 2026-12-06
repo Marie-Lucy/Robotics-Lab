@@ -10,6 +10,7 @@ import { useUiStore } from "@/store/useUiStore";
 import { useWireStore } from "@/store/useWireStore";
 import { REEL, SHOTS, shotById, studioClock, type ShotId } from "./shots";
 import type { StudioCircuit } from "./StudioScene";
+import { SceneBoundary } from "@/components/three/SceneBoundary";
 
 const StudioScene = dynamic(() => import("./StudioScene"), {
   ssr: false,
@@ -170,7 +171,9 @@ export function Studio() {
             : "relative h-full w-full overflow-hidden"
         }
       >
-        <StudioScene shot={shot} run={run} boardId={boardId} circuit={circuit} onEnd={onEnd} />
+        <SceneBoundary>
+          <StudioScene shot={shot} run={run} boardId={boardId} circuit={circuit} onEnd={onEnd} />
+        </SceneBoundary>
       </div>
 
       <AnimatePresence>

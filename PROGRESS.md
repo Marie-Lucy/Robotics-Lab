@@ -286,6 +286,19 @@ New session? Read this file first, then VERIFY.md, then continue with **Next**.
   - Measured here (SwiftShader, so only relative): no Explore flash; the first long task split in two.
     Re-measure with Lighthouse on Vercel after merging.
 
+- **Robustness, sharing and mobile pass** ✅
+  - No WebGL (hardware acceleration off, locked-down computers): three threw while creating the renderer and
+    the whole page became Next's error screen, the landing too. `components/three/SceneBoundary.tsx` wraps every
+    scene: the lab shows a "This browser can't show 3D" card in the scene frame with every panel still working;
+    the landing hero keeps its placeholder. Checked with Chromium's WebGL switched off on /, Explore, Build, Wire.
+  - Link previews and search: `lib/site.ts` (SITE_URL from NEXT_PUBLIC_SITE_URL, else Vercel's
+    VERCEL_PROJECT_PRODUCTION_URL), `metadataBase`, Open Graph and Twitter card metadata, `app/opengraph-image.tsx`
+    (1200x630, drawn in code), `app/robots.ts` (hides /dev/ and /styleguide), `app/sitemap.ts` (/, /lab, /learn).
+  - Branded `app/not-found.tsx` (404) and `app/error.tsx` (runtime errors; Next 16 passes `retry`, not `reset`).
+  - Phones and low-end machines start the lab scenes in light mode (`startsLow` in `lib/gpu.ts`: touch screen under
+    820 px, or both <=4 cores and <=4 GB). Light mode is now 1.5x pixel ratio except on software WebGL (1x), so
+    phones stay sharp. Studio and the hero are unchanged.
+
 ## Next
 - Re-run Lighthouse (Desktop and Mobile) on `/lab?mode=projects` and `/` after this pass reaches `main`.
 - VERIFY.md: 37 items are still open, mostly estimated positions of small parts that no drawing gives (they need
@@ -330,6 +343,7 @@ New session? Read this file first, then VERIFY.md, then continue with **Next**.
 - Primary buttons use **navy text on copper**: white on #C47A45 is only ~3.4:1 contrast. Navy is ~5:1.
 - Kept Next 16 defaults `cacheComponents` + `partialPrefetching`. With Cache Components, hidden routes stay
   mounted in `<Activity>`, but effects (including the R3F canvas) are cleaned up, so WebGL contexts are released.
+- Every 3D scene is wrapped in `SceneBoundary`; a new scene needs it too.
 - Lab scenes bake shadows through `SoftShadows` (memoised, temporal) and every Canvas ends with `ShaderWarmup`.
   Keep both when adding a scene.
 - The hero canvas mounts on `requestIdleCallback`, so the headline paints first (helps Lighthouse LCP). It renders
